@@ -1,0 +1,12 @@
+# worktree metadata (AGENTS 7.1 lives under repo, never committed)
+worktrees/
+# local runtime state
+*.db
+*.db-shm
+*.db-wal
+.env
+# build outputs
+bin/
+obj/
+TestResults/
+coverage*/
