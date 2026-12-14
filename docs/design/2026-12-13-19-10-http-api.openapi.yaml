@@ -1,0 +1,135 @@
+openapi: 3.1.1
+info:
+  title: DotNetShowcase Catalog API
+  version: 0.1.0
+  description: Showcase catalog of items with integer-tick prices. Anonymous local API, no authentication.
+servers:
+  - url: http://localhost:5000
+paths:
+  /items:
+    get:
+      operationId: listItems
+      summary: List all catalog items ordered by id ascending
+      parameters: []
+      responses:
+        '200':
+          description: All catalog items, possibly empty, ordered by id ascending
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CatalogItem'
+    post:
+      operationId: createItem
+      summary: Create one catalog item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateItemRequest'
+      responses:
+        '201':
+          description: Item created; body is the stored CatalogItem
+          headers:
+            Location:
+              description: Path of the created item, /items/{id}
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogItem'
+        '400':
+          $ref: '#/components/responses/Error'
+  /items/{id}:
+    get:
+      operationId: getItem
+      summary: Get one catalog item by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: The requested item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogItem'
+        '400':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+  /health:
+    get:
+      operationId: health
+      summary: Service liveness probe
+      parameters: []
+      responses:
+        '200':
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+components:
+  schemas:
+    CatalogItem:
+      type: object
+      additionalProperties: false
+      required: [id, name, priceTicks, createdAt]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        priceTicks:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+    CreateItemRequest:
+      type: object
+      additionalProperties: false
+      required: [name, priceTicks]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        priceTicks:
+          type: integer
+          minimum: 0
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          const: ok
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+  responses:
+    Error:
+      description: Documented error with code and message; no authentication exists on this API
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
