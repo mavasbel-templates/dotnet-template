@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <!-- Compiler-emitted files under obj/ are build artifacts, not
+               assigned source files: they have no architecture-tree node
+               and no scenario. Real generated Razor code maps back to its
+               .cshtml source and stays in scope. -->
+          <!-- E2E scope per the architecture tree's "Unit/E2E source scope"
+               column: Application, Infrastructure, Web. Domain is assigned
+               to the unit tier only. -->
+          <Include>[Application]*,[Infrastructure]*,[Web]*</Include>
+          <ExcludeByFile>**/obj/**/*.cs,**/*.g.cs</ExcludeByFile>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

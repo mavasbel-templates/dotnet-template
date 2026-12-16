@@ -1,0 +1,45 @@
+@page "/catalog"
+@model Web.Pages.Items.IndexModel
+@{
+    ViewData["Title"] = "Catalog";
+}
+<h1 id="catalog-heading" tabindex="-1">Catalog</h1>
+<p>
+    <span class="badge badge-ok"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="2" /><circle cx="6" cy="6" r="2" fill="currentColor" /></svg>Service status: OK</span>
+</p>
+@if (Model.CreatedId.HasValue)
+{
+    <p class="confirmation" role="status">Item @Model.CreatedId created.</p>
+    <script>document.getElementById('catalog-heading').focus();</script>
+}
+@if (Model.LoadFailed)
+{
+    <div class="error-region" role="alert">
+        <h2>Catalog unavailable</h2>
+        <p>The catalog could not be loaded. No data was lost.</p>
+        <p><a class="button" href="/catalog">Retry</a></p>
+    </div>
+}
+else if (Model.Items.Count == 0)
+{
+    <p class="empty-state">No items yet. Create the first one to get started.</p>
+    <p><a class="button" href="/catalog/new">New item</a></p>
+}
+else
+{
+    <p><a class="button" href="/catalog/new">New item</a></p>
+    <div class="table-wrap">
+        <table>
+            <caption>Catalog items</caption>
+            <thead>
+                <tr><th scope="col">Name</th><th scope="col">Price (ticks)</th><th scope="col">Created</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr><td>@item.Name</td><td>@item.PriceTicks</td><td>@item.CreatedAt.ToString("o", System.Globalization.CultureInfo.InvariantCulture)</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

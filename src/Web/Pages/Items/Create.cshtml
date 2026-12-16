@@ -1,0 +1,56 @@
+@page "/catalog/new"
+@model Web.Pages.Items.CreateModel
+@{
+    ViewData["Title"] = "New item";
+}
+<h1>New item</h1>
+@if (Model.ShowSummary)
+{
+    <div id="error-summary" class="error-summary" role="alert" tabindex="-1" autofocus>
+        <h2>There is a problem</h2>
+        <ul>
+            @foreach (var error in Model.SummaryErrors)
+            {
+                <li><a href="#@error.FieldId">@error.Message</a></li>
+            }
+        </ul>
+    </div>
+    <script>document.getElementById('error-summary').focus();</script>
+}
+<form method="post" id="create-form" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="IdempotencyKey" value="@Model.IdempotencyKey" />
+    <div class="field">
+        <label for="Name">Name</label>
+        <p class="hint" id="Name-hint">1 to 200 characters.</p>
+        @if (Model.NameError is not null)
+        {
+            <p class="inline-error" id="Name-error">@Model.NameError</p>
+        }
+        <input id="Name" name="Name" type="text" maxlength="200" autofocus value="@Model.Name" aria-describedby="Name-hint@(Model.NameError is not null ? " Name-error" : "")" @(Model.NameError is not null ? "aria-invalid=\"true\"" : "") />
+    </div>
+    <div class="field">
+        <label for="PriceTicks">Price (ticks)</label>
+        <p class="hint" id="PriceTicks-hint">A whole number of 0 or more.</p>
+        @if (Model.PriceTicksError is not null)
+        {
+            <p class="inline-error" id="PriceTicks-error">@Model.PriceTicksError</p>
+        }
+        <input id="PriceTicks" name="PriceTicks" type="text" inputmode="numeric" value="@Model.PriceTicks" aria-describedby="PriceTicks-hint@(Model.PriceTicksError is not null ? " PriceTicks-error" : "")" @(Model.PriceTicksError is not null ? "aria-invalid=\"true\"" : "") />
+    </div>
+    @if (Model.SaveError is not null)
+    {
+        <p class="inline-error" id="save-error" role="alert">@Model.SaveError</p>
+    }
+    <p class="actions">
+        <button type="submit" id="save-button">Save</button>
+        <a class="button-secondary" href="/catalog">Cancel</a>
+    </p>
+</form>
+<script>
+document.getElementById('create-form').addEventListener('submit', function () {
+    var button = document.getElementById('save-button');
+    button.disabled = true;
+    button.textContent = 'Saving\u2026';
+});
+</script>
