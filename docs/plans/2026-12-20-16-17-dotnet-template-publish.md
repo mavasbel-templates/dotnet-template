@@ -1,10 +1,10 @@
 # Plan: publish dotnet-showcase as mavasbel-templates/dotnet-template
 
-Date: 2026-12-20. Session: ses_d8de92e0fffeL7iNTV2VT4h13X (parked request in `/Users/mavasbel/Dev/repos/docs/sessions/ses_d8de92e0fffeL7iNTV2VT4h13X.md`).
+Date: 2026-12-20. Session: ses_d8de92e0fffeL7iNTV2VT4h13X (parked request in `docs/sessions/ses_d8de92e0fffeL7iNTV2VT4h13X.md`).
 
 ## Objective
 
-Turn the finished showcase in `/Users/mavasbel/Dev/repos/dotnet-showcase` (main at `6623563`) into a private, gated GitHub template repository at `https://github.com/mavasbel-templates/dotnet-template`, matching the settings and required files of its siblings `python-template`, `typescript-template` and `mcp-server-template`, and push it after the user approves this plan.
+Turn the finished showcase in `.` (main at `6623563`) into a private, gated GitHub template repository at `https://github.com/mavasbel-templates/dotnet-template`, matching the settings and required files of its siblings `python-template`, `typescript-template` and `mcp-server-template`, and push it after the user approves this plan.
 
 Decisions taken with the user (2026-12-20):
 
@@ -19,7 +19,7 @@ Out of scope: any change to the catalog's behaviour; public visibility; wiki, is
 - `gh repo list mavasbel-templates` → 8 repos, siblings present as listed above.
 - `gh api repos/mavasbel-templates/python-template/git/trees/HEAD?recursive=1` → has `.github/workflows/ci.yml`, `LICENSE`, `scripts/check_secrets.sh`, `.env.example`, README, lockfile; no `.template.config` in python or typescript templates; `gh repo view --json isTemplate` was recorded as true for the siblings in the previous session record.
 - `python-template/contents/.github/workflows/ci.yml` → triggers on push and pull_request, runs locked sync, lint, format check, type check, unit with coverage, e2e with coverage, component and live tiers, mutation, arch check, secrets check.
-- `python-template/contents/scripts/check_secrets.sh` → bash, `set -euo pipefail`, BSD+GNU compatible grep, scans an explicit file list excluding `.git`, `.venv`, `dist`, `node_modules`, and itself; two patterns: secret tokens and absolute paths (`/Users/...`, `/private/`, `/home/...`).
+- `python-template/contents/scripts/check_secrets.sh` → bash, `set -euo pipefail`, BSD+GNU compatible grep, scans an explicit file list excluding `.git`, `.venv`, `dist`, `node_modules`, and itself; two patterns: secret tokens and absolute paths (user home prefixes, tmp and home directories).
 - `python-template/contents/LICENSE` → Apache License 2.0. Commit messages end with `Assisted-by: Claude Opus 5.5`.
 - Showcase tree: no `LICENSE`, no `.github/`, no `scripts/check_secrets.sh`, no remote (`git remote -v` empty). `scripts/` has only `check-granularity.sh`.
 
@@ -47,8 +47,8 @@ Out of scope: any change to the catalog's behaviour; public visibility; wiki, is
 
 ### Step 1: Baseline + worktree
 
-- Inputs: `/Users/mavasbel/Dev/repos/dotnet-showcase` at `6623563`, clean tree.
-- Commands: `shasum -a 256 -c /Users/mavasbel/Dev/repos/dotnet-showcase/docs/plans/...` is for the old plan; new plan digest becomes `{plan}.sha256`. `git worktree add /Users/mavasbel/Dev/repos/dotnet-showcase/worktrees/chore-dotnet-template -b chore-dotnet-template main`.
+- Inputs: `.` at `6623563`, clean tree.
+- Commands: `shasum -a 256 -c ./docs/plans/...` is for the old plan; new plan digest becomes `{plan}.sha256`. `git worktree add ./worktrees/chore-dotnet-template -b chore-dotnet-template main`.
 - Gates: digest `OK`; `git worktree list` shows the new worktree; baseline whole gate rows run in the worktree, all exit 0 (current numbers: unit 35, component 10, live 11, e2e 75, coverage 100/100 e2e, mutation 100 %).
 - Retained: `{scratch}/baseline/` file list and logs.
 
@@ -80,7 +80,7 @@ Out of scope: any change to the catalog's behaviour; public visibility; wiki, is
 
 - Precondition: `shasum -a 256 -c {plan}.sha256` prints OK and the user has approved; `gh auth status` shows `mavasbel` with `repo` and `workflow` scopes.
 - Commands and oracles:
-  1. `gh repo create mavasbel-templates/dotnet-template --private --source /Users/mavasbel/Dev/repos/dotnet-showcase/worktrees/chore-dotnet-template --remote origin --push` → exit 0.
+  1. `gh repo create mavasbel-templates/dotnet-template --private --source ./worktrees/chore-dotnet-template --remote origin --push` → exit 0.
   2. `gh repo view mavasbel-templates/dotnet-template --json url,visibility,isTemplate,hasWikiEnabled,defaultBranchRef` → `visibility` PRIVATE, `defaultBranchRef.name` `main`.
   3. `gh repo edit mavasbel-templates/dotnet-template --template --enable-wiki=false` → repeat command 2: `isTemplate` true, `hasWikiEnabled` false.
   4. `git ls-remote origin refs/heads/main` equals `git rev-parse main`.
@@ -113,7 +113,7 @@ Out of scope: any change to the catalog's behaviour; public visibility; wiki, is
 
 | Path | Reason |
 |---|---|
-| `/Users/mavasbel/Dev/repos/dotnet-showcase/**` tracked files | deliverable |
+| `./**` tracked files | deliverable |
 | `{scratch}/gate/summary.txt` | whole-gate evidence |
 | Plannotator result file for the review round | review evidence |
 

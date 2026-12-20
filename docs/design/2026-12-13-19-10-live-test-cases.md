@@ -2,7 +2,7 @@
 
 Proves the production `Infrastructure` `CatalogStore` adapter against a real SQLite
 database in an explicitly authorized local test environment. Adapter/port binding:
-`/Users/mavasbel/Dev/repos/dotnet-showcase/src/Infrastructure/CatalogStore.cs`
+`./src/Infrastructure/CatalogStore.cs`
 (node `Infrastructure`) implementing the `Application` `ICatalogStore` port.
 Dependency: SQLite file in a run-owned temp directory (EF Core + Microsoft.Data.Sqlite
 versions TBD — builder verifies at restore). No fake may substitute for any case below.

@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+      - run: dotnet tool restore
+      - run: dotnet restore DotNetShowcase.sln --locked-mode
+      - run: dotnet format --verify-no-changes
+      - run: dotnet build DotNetShowcase.sln -warnaserror --no-restore
+      - run: dotnet test tests/unit --no-build
+      - run: dotnet test tests/component --no-build
+      - run: dotnet test tests/live --no-build
+      - name: e2e tier with coverage
+        run: dotnet test tests/e2e --no-build --settings tests/e2e/coverlet.runsettings --collect:"XPlat Code Coverage" --results-directory coverage/e2e
+      - name: e2e coverage 100 % line and branch
+        run: python3 scripts/check_coverage.py coverage/e2e
+      - name: mutation 100 % (unit + component suites)
+        run: |
+          cd tests/unit
+          dotnet stryker --config-file stryker-config.json --project Domain.csproj
+          dotnet stryker --config-file stryker-config.json --project Application.csproj
+      - run: dotnet list DotNetShowcase.sln package --vulnerable --include-transitive
+      - run: bash scripts/check-granularity.sh
+      - run: bash scripts/check_secrets.sh

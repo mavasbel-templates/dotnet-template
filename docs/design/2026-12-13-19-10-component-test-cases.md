@@ -2,7 +2,7 @@
 
 Verifies catalog create/get/list through the inbound port with real `Domain` +
 `Application` logic and a recording fake at the `ICatalogStore` outbound port.
-Planned paths: `/Users/mavasbel/Dev/repos/dotnet-showcase/src/Application/*`
+Planned paths: `./src/Application/*`
 (node `Application`), fake in `tests/component` implementing the existing port only.
 No real database, network, or filesystem.
 

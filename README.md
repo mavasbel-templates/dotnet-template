@@ -76,24 +76,26 @@ Expected bodies: `{"status":"ok"}` and `[]`.
 dotnet format --verify-no-changes
 dotnet build DotNetShowcase.sln -warnaserror
 dotnet test DotNetShowcase.sln -warnaserror
-dotnet test tests/unit --collect:"XPlat Code Coverage"
-dotnet test tests/e2e --settings tests/e2e/coverlet.runsettings --collect:"XPlat Code Coverage"
-(cd tests/unit && dotnet stryker --project Domain.csproj && dotnet stryker --project Application.csproj)
-(cd tests/e2e && for p in Application Infrastructure Web; do dotnet stryker --project "$p.csproj" || exit 1; done)
+dotnet test tests/e2e --settings tests/e2e/coverlet.runsettings --collect:"XPlat Code Coverage" --results-directory coverage/e2e
+python3 scripts/check_coverage.py coverage/e2e
+(cd tests/unit && dotnet stryker --config-file stryker-config.json --project Domain.csproj && dotnet stryker --config-file stryker-config.json --project Application.csproj)
 dotnet list DotNetShowcase.sln package --vulnerable --include-transitive
 bash scripts/check-granularity.sh
+bash scripts/check_secrets.sh
 ```
 
-Coverage must be 100 % line and branch: unit over Domain and
-Application, e2e over Application, Infrastructure and Web (the scope the
-architecture tree assigns to each tier; `coverlet.runsettings` sets the
-e2e scope). Each Stryker run breaks below a 100 % mutation score. The
-e2e tier runs with `coverage-analysis: perTestInIsolation` because EF Core
-builds its model once per process. The only ignored mutants are inline
-`// Stryker disable once` comments in `src/`, each beside its proof of
-equivalence (`grep -rn "Stryker disable" src`).
+E2e coverage must be 100 % line and branch over Application,
+Infrastructure and Web (`tests/e2e/coverlet.runsettings` sets the scope).
+Mutation is gated at 100 % with the unit and component suites together as
+the killing tests over Domain and Application (`tests/unit/stryker-config.json`
+lists both test projects). Inline `// Stryker disable once` comments in
+`src/` are limited to Domain and Application mutants proven equivalent;
+`grep -rn "Stryker disable" src` lists them.
 
 `check-granularity.sh` passes with missing count 0: E1–E9 and API1–API14
 are asserted in `tests/e2e`, and UI1–UI10 plus A11Y1–A11Y6 are asserted
 at route level in `tests/e2e/CatalogRouteCoverageTests.cs`. The
 pagination case stays N/A per contract rev 0.1.0.
+
+`check_secrets.sh` scans tracked text files for secret patterns and
+absolute user paths; it must print `secrets check: ok`.

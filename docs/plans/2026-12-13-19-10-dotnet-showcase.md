@@ -7,14 +7,14 @@
 | Field | Value |
 |---|---|
 | Objective | Greenfield ASP.NET Core showcase (JSON API + Razor UI, EF Core SQLite) proving a complete NuGet workflow: Central Package Management, lockfiles, audit, four xUnit tiers at 100% coverage/mutation |
-| Repository | `/Users/mavasbel/Dev/repos/dotnet-showcase` (new; created in Step 1) |
-| Session record | `/Users/mavasbel/Dev/repos/docs/sessions/ses_d8de92e0fffeL7iNTV2VT4h13X.md` |
-| Worktree | `/Users/mavasbel/Dev/repos/dotnet-showcase/worktrees/feat-showcase` (created in Step 1) |
+| Repository | `.` (new; created in Step 1) |
+| Session record | `docs/sessions/ses_d8de92e0fffeL7iNTV2VT4h13X.md` |
+| Worktree | `./worktrees/feat-showcase` (created in Step 1) |
 | Base commit | TBD in Step 1 (initial-commit SHA recorded in session record before any feature work) |
-| Plan file | `/Users/mavasbel/Dev/repos/dotnet-showcase/docs/plans/2026-12-13-19-10-dotnet-showcase.md` |
-| Approval sidecar path | `/Users/mavasbel/Dev/repos/dotnet-showcase/docs/plans/2026-12-13-19-10-dotnet-showcase.md.sha256`; never put the digest value in this plan |
+| Plan file | `./docs/plans/2026-12-13-19-10-dotnet-showcase.md` |
+| Approval sidecar path | `./docs/plans/2026-12-13-19-10-dotnet-showcase.md.sha256`; never put the digest value in this plan |
 | Authorization source | User approval via Plannotator gate on this plan file (pending; Completion) |
-| Scratch | `/private/var/folders/_m/jyv5nmsn4y305mjjcm_4fq240000gn/T/opencode/ses_d8de92e0fffeL7iNTV2VT4h13X/2026-12-13-19-10-dotnet-showcase` |
+| Scratch | `{scratch}` |
 
 ## Scope and exclusions
 
@@ -36,14 +36,14 @@ Credentials boundary: none (no secrets; synthetic seed only). Irreversible actio
 
 | Trigger evidence | Template source (absolute) | Completed artifact (absolute) | Requirement/scenario authority | Applicable control |
 |---|---|---|---|---|
-| New user capability (UC-1..3) | `/Users/mavasbel/.config/opencode/templates/designs/documents/foundation/product-tree.md` | `/Users/mavasbel/Dev/repos/dotnet-showcase/docs/design/2026-12-13-19-10-product-tree.md` | E2E use case + sequence per UC | feature-delivery |
-| External HTTP API (`/items`, `/health`) | `/Users/mavasbel/.config/opencode/templates/designs/documents/api/http-api.openapi.yaml` | `/Users/mavasbel/Dev/repos/dotnet-showcase/docs/design/2026-12-13-19-10-http-api.openapi.yaml` | api-conformance-cases | api-change |
-| Data persistence (SQLite CatalogItem) | `/Users/mavasbel/.config/opencode/templates/designs/documents/foundation/data-model.md` | `/Users/mavasbel/Dev/repos/dotnet-showcase/docs/design/2026-12-13-19-10-data-model.md` | data-integrity-cases | test-and-quality-gates |
-| Security boundary (public web input) | `/Users/mavasbel/.config/opencode/templates/designs/documents/governance/security.md` | none: covered by validation + abuse rows in `2026-12-13-19-10-api-conformance-cases.md` and `2026-12-13-19-10-e2e-negative-cases.md`; no auth/session/store of secrets | conformance + negative cases | security-remediation as plan gate (audit), not a doc |
-| Personal data | `/Users/mavasbel/.config/opencode/templates/designs/documents/governance/privacy.md` | none: synthetic seed only, no identity; evidence: data-model seed section | none | none |
-| UI interaction (2 Razor screens) | `/Users/mavasbel/.config/opencode/templates/designs/documents/experience/ui-ux-design.md` + `design-system.md` + `screen-spec.md` + `component-spec.md` + `accessibility.md` | `/Users/mavasbel/Dev/repos/dotnet-showcase/docs/design/2026-12-13-19-10-ui-ux-design.md` (+4 companions, same prefix) | ui-interaction / accessibility / visual-regression cases | ui-ux-delivery |
+| New user capability (UC-1..3) | `.config/opencode/templates/designs/documents/foundation/product-tree.md` | `./docs/design/2026-12-13-19-10-product-tree.md` | E2E use case + sequence per UC | feature-delivery |
+| External HTTP API (`/items`, `/health`) | `.config/opencode/templates/designs/documents/api/http-api.openapi.yaml` | `./docs/design/2026-12-13-19-10-http-api.openapi.yaml` | api-conformance-cases | api-change |
+| Data persistence (SQLite CatalogItem) | `.config/opencode/templates/designs/documents/foundation/data-model.md` | `./docs/design/2026-12-13-19-10-data-model.md` | data-integrity-cases | test-and-quality-gates |
+| Security boundary (public web input) | `.config/opencode/templates/designs/documents/governance/security.md` | none: covered by validation + abuse rows in `2026-12-13-19-10-api-conformance-cases.md` and `2026-12-13-19-10-e2e-negative-cases.md`; no auth/session/store of secrets | conformance + negative cases | security-remediation as plan gate (audit), not a doc |
+| Personal data | `.config/opencode/templates/designs/documents/governance/privacy.md` | none: synthetic seed only, no identity; evidence: data-model seed section | none | none |
+| UI interaction (2 Razor screens) | `.config/opencode/templates/designs/documents/experience/ui-ux-design.md` + `design-system.md` + `screen-spec.md` + `component-spec.md` + `accessibility.md` | `./docs/design/2026-12-13-19-10-ui-ux-design.md` (+4 companions, same prefix) | ui-interaction / accessibility / visual-regression cases | ui-ux-delivery |
 | GraphQL/event/migration/retirement/hypothesis | selection-matrix rows | none: no GraphQL, no events, no existing data, no retirement, no hypothesis; single-commit greenfield | none | none |
-| Plan + controls | `/Users/mavasbel/.config/opencode/templates/plans/delivery-plan.md` | this file | steps below | baseline, worktree, review-rounds, test-and-quality-gates, e2e-gate, mutation-gate, integration, residue, session-close, rollout-and-rollback |
+| Plan + controls | `.config/opencode/templates/plans/delivery-plan.md` | this file | steps below | baseline, worktree, review-rounds, test-and-quality-gates, e2e-gate, mutation-gate, integration, residue, session-close, rollout-and-rollback |
 
 Selection gate: every row above has its source present and destination present-or-`none` with reason; unmapped changes = 0.
 Destination audit: every completed destination embeds its diagrams once and ends with a Diagrams table; missing evidence/scenarios/gates = 0.
@@ -65,11 +65,11 @@ Destination audit: every completed destination embeds its diagrams once and ends
 
 | Contract field | Completed value |
 |---|---|
-| Outcome | `/Users/mavasbel/Dev/repos/dotnet-showcase` is a git repo; initial commit (docs-only) SHA recorded as Base commit in session record; worktree `/Users/mavasbel/Dev/repos/dotnet-showcase/worktrees/feat-showcase` on branch `feat-showcase` exists |
+| Outcome | `.` is a git repo; initial commit (docs-only) SHA recorded as Base commit in session record; worktree `./worktrees/feat-showcase` on branch `feat-showcase` exists |
 | Inputs | Plan file (this file); session record; empty target dir (verified absent 2026-12-13) |
-| Writable scope | `/Users/mavasbel/Dev/repos/dotnet-showcase` (init only), session record Base-commit field, `{scratch}/baseline/` |
+| Writable scope | `.` (init only), session record Base-commit field, `{scratch}/baseline/` |
 | Untouched scope | All other workspace repos; SDK/host state; no NuGet changes |
-| Commands | `git init /Users/mavasbel/Dev/repos/dotnet-showcase`; `git -C {repo} add docs`; `git -C {repo} commit -m "docs: showcase design baseline"`; record `git -C {repo} rev-parse HEAD`; `git -C {repo} worktree add worktrees/feat-showcase -b feat-showcase`; baseline log: `find docs -type f | LC_ALL=C sort > {scratch}/baseline/files.txt` |
+| Commands | `git init .`; `git -C {repo} add docs`; `git -C {repo} commit -m "docs: showcase design baseline"`; record `git -C {repo} rev-parse HEAD`; `git -C {repo} worktree add worktrees/feat-showcase -b feat-showcase`; baseline log: `find docs -type f | LC_ALL=C sort > {scratch}/baseline/files.txt` |
 | Expected binary gates | `git -C {repo} status --porcelain=v1` → exit 0 empty; `git -C {repo} worktree list` → includes `feat-showcase`; baseline file list stored |
 | Recovery | Failure: `git -C {repo} status` diagnosis; remove half-created dir only if `rev-parse` fails (no commits yet) via `rm -rf {repo}` + `test ! -e {repo}`; owner: main |
 | Retained items | git repo + docs tree (deliverable foundation); `{scratch}/baseline/files.txt` (baseline evidence) |
@@ -210,10 +210,10 @@ Each step's Recovery field names its failure, safe state, owner, authorized reve
 
 | Absolute path | Reason |
 |---|---|
-| `/Users/mavasbel/Dev/repos/dotnet-showcase/src/**` | deliverable: hexagonal implementation |
-| `/Users/mavasbel/Dev/repos/dotnet-showcase/tests/**` | deliverable: four tiers |
-| `/Users/mavasbel/Dev/repos/dotnet-showcase/docs/**` | deliverable: design + plan + diagrams |
-| `/Users/mavasbel/Dev/repos/dotnet-showcase/Dockerfile`, `README.md`, `.env.example`, `Directory.*`, `packages.lock.json` | deliverable: reproducible build |
+| `./src/**` | deliverable: hexagonal implementation |
+| `./tests/**` | deliverable: four tiers |
+| `./docs/**` | deliverable: design + plan + diagrams |
+| `./Dockerfile`, `README.md`, `.env.example`, `Directory.*`, `packages.lock.json` | deliverable: reproducible build |
 | `{scratch}/gate/` summary + `{scratch}/baseline/files.txt` | verification evidence |
 
 ## Completion
@@ -224,8 +224,8 @@ Review rounds: at most 3 per artifact; repeat only while high/medium findings fa
 
 | File (absolute source and SVG paths) | Kind | Title | Parent | Embed |
 |---|---|---|---|---|
-| `/Users/mavasbel/Dev/repos/dotnet-showcase/docs/design/2026-12-13-19-10-dotnet-showcase.drawio` and `.drawio.svg` | plan | Plan: DotNetShowcase | none | top |
-| host: `/Users/mavasbel/Dev/repos/dotnet-showcase/docs/design/2026-12-13-19-10-product-tree.md` | product tree | Product tree: DotNetShowcase | none | host |
-| host: `/Users/mavasbel/Dev/repos/dotnet-showcase/docs/design/2026-12-13-19-10-architecture-tree.md` | architecture | Architecture: DotNetShowcase | none | host |
-| host: `/Users/mavasbel/Dev/repos/dotnet-showcase/docs/design/2026-12-13-19-10-data-model.md` | data model | Data model: Catalog | none | host |
-| host: `/Users/mavasbel/Dev/repos/dotnet-showcase/docs/design/2026-12-13-19-10-ui-ux-design.md` | flowchart/state | Flowchart: Catalog tasks; State: Catalog screens | none | host |
+| `./docs/design/2026-12-13-19-10-dotnet-showcase.drawio` and `.drawio.svg` | plan | Plan: DotNetShowcase | none | top |
+| host: `./docs/design/2026-12-13-19-10-product-tree.md` | product tree | Product tree: DotNetShowcase | none | host |
+| host: `./docs/design/2026-12-13-19-10-architecture-tree.md` | architecture | Architecture: DotNetShowcase | none | host |
+| host: `./docs/design/2026-12-13-19-10-data-model.md` | data model | Data model: Catalog | none | host |
+| host: `./docs/design/2026-12-13-19-10-ui-ux-design.md` | flowchart/state | Flowchart: Catalog tasks; State: Catalog screens | none | host |

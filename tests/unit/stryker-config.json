@@ -1,5 +1,9 @@
 {
   "stryker-config": {
+    "test-projects": [
+      "unit.csproj",
+      "../component/component.csproj"
+    ],
     "reporters": ["progress", "json"],
     "thresholds": { "high": 100, "low": 100, "break": 100 }
   }

@@ -2,7 +2,7 @@
 
 Proves every branch of catalog-item validation in process, without I/O.
 Bound unit: `Domain` catalog validation (planned path
-`/Users/mavasbel/Dev/repos/dotnet-showcase/src/Domain/CatalogItem.cs`,
+`./src/Domain/CatalogItem.cs`,
 node `Domain`). Inputs: candidate `name` string, `priceTicks` long, `createdAt` instant.
 Output: valid item or a named field error; the input is never mutated. Stateless:
 no clock, network, files, or datastore inside the unit (instants passed explicitly).

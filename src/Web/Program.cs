@@ -52,10 +52,7 @@ using (var scope = app.Services.CreateScope())
 
 CatalogEndpoints.MapCatalogApi(app);
 app.MapRazorPages();
-// The route pattern alone carries an inline Stryker disable; the redirect
-// target stays mutated and RootPath_RedirectsToCatalog kills it.
 app.MapGet(
-    // Stryker disable once String : "" is equivalent to "/" (both parse to the root route; probe: 75/75 e2e pass with "")
     "/",
     () => Results.Redirect("/catalog"));
 

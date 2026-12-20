@@ -4,7 +4,7 @@ Proves safe failure and recovery for each catalog use case through the real entr
 
 ## Selection trigger
 
-This record is selected beside the E2E use-case record because invalid input, unknown ids, and store failures can all reach the visitor. It binds `/Users/mavasbel/Dev/repos/dotnet-showcase/docs/design/2026-12-13-19-10-e2e-use-case.md` and the approved failure policy. The failure policy is unbound because no source exists yet; the verifier is the builder. Each omitted failure mode below carries a documented reason rather than an empty row.
+This record is selected beside the E2E use-case record because invalid input, unknown ids, and store failures can all reach the visitor. It binds `./docs/design/2026-12-13-19-10-e2e-use-case.md` and the approved failure policy. The failure policy is unbound because no source exists yet; the verifier is the builder. Each omitted failure mode below carries a documented reason rather than an empty row.
 
 ## Failure campaign: catalog items
 
@@ -35,7 +35,7 @@ The failure paths are shown in the sequence diagrams hosted in the E2E use-case 
 
 The E2E and fault owner binds the exact baseline, injection, fault-observation, negative-runner, restoration, and inventory commands with absolute working directories, case tags, and evidence paths. These are unbound. Pass requires the control to succeed before and after, every selected rejection to be asserted by a runner exiting 0, expected side effects to match exactly, no late completion, restored-fault count 0, residue count 0, and granularity missing count 0. Every selected negative case runs inside the host E2E suite's own measurement, and the host suite still reports the exact coverage and mutation gates stated in the E2E use-case document; these negative cases supply failure evidence and never replace those gates.
 
-The diagram gates are bound and were run from `/Users/mavasbel/Dev/repos/dotnet-showcase/docs/design`: fresh SVG with embedded source count 1, every referenced target exists, and the box check prints `ok`. Authoring this documentation performs no runtime coverage or mutation run because it changes documentation only.
+The diagram gates are bound and were run from `./docs/design`: fresh SVG with embedded source count 1, every referenced target exists, and the box check prints `ok`. Authoring this documentation performs no runtime coverage or mutation run because it changes documentation only.
 
 ## Diagrams
 

@@ -15,7 +15,7 @@ Selected because the showcase adds new responsibilities (catalog CRUD over HTTP 
 new dependencies (EF Core SQLite, Serilog), and a composition root. Runtime entry points:
 ASP.NET Core Minimal API (`/items`, `/items/{id}`, `/health`) and one Razor catalog page,
 both served by the Web project. External systems: SQLite file database, Serilog log sinks
-(stdout/file). Existing module evidence: none — `ls /Users/mavasbel/Dev/repos/dotnet-showcase`
+(stdout/file). Existing module evidence: none — `ls .`
 shows only `docs`; `src/` and `tests/` do not exist yet, so all source paths below are planned.
 Excluded subsystems: authentication, pagination, multi-entity relations (none — single entity).
 
@@ -23,12 +23,12 @@ Excluded subsystems: authentication, pagination, multi-entity relations (none �
 
 | Exact node name | Parent | Kind | Responsibility | Absolute source path | Use case | Unit/E2E source scope |
 |---|---|---|---|---|---|---|
-| Domain | — | core | CatalogItem entity + validation rules; depends on nothing | /Users/mavasbel/Dev/repos/dotnet-showcase/src/Domain | Create/get/list catalog item | unit: all files under src/Domain |
-| Application | — | port | Use-case orchestration + inbound/outbound port interfaces (`ICatalogStore`, use-case handlers); argument/return types are abstractions | /Users/mavasbel/Dev/repos/dotnet-showcase/src/Application | Create/get/list catalog item | unit: pure orchestration helpers (if any); e2e via composition root |
-| Infrastructure | — | adapter | Outbound adapters only: EF Core `CatalogStore`, Serilog logging setup | /Users/mavasbel/Dev/repos/dotnet-showcase/src/Infrastructure | Persisted catalog reads/writes | e2e: adapter files; live: EF Core round trip |
-| Web | — | adapter + composition root | Inbound adapter (Minimal API endpoints, Razor page) + the single composition root that wires ports to adapters and builds `WebApplication` | /Users/mavasbel/Dev/repos/dotnet-showcase/src/Web | HTTP catalog surface, health, catalog page | e2e: endpoints + page |
+| Domain | — | core | CatalogItem entity + validation rules; depends on nothing | ./src/Domain | Create/get/list catalog item | unit: all files under src/Domain |
+| Application | — | port | Use-case orchestration + inbound/outbound port interfaces (`ICatalogStore`, use-case handlers); argument/return types are abstractions | ./src/Application | Create/get/list catalog item | unit: pure orchestration helpers (if any); e2e via composition root |
+| Infrastructure | — | adapter | Outbound adapters only: EF Core `CatalogStore`, Serilog logging setup | ./src/Infrastructure | Persisted catalog reads/writes | e2e: adapter files; live: EF Core round trip |
+| Web | — | adapter + composition root | Inbound adapter (Minimal API endpoints, Razor page) + the single composition root that wires ports to adapters and builds `WebApplication` | ./src/Web | HTTP catalog surface, health, catalog page | e2e: endpoints + page |
 
-Test projects (xUnit): `/Users/mavasbel/Dev/repos/dotnet-showcase/tests/unit`,
+Test projects (xUnit): `./tests/unit`,
 `tests/component`, `tests/live`, `tests/e2e`. NuGet via Central Package Management
 (`Directory.Packages.props` + `packages.lock.json` per project); package versions TBD —
 verifier: builder agent at plan execution; recorded as unknown below.
@@ -70,7 +70,7 @@ abstraction type. SQLite `*.db*` files are gitignored and never committed.
 
 ## Decision evidence
 
-Inspected: `/Users/mavasbel/Dev/repos/dotnet-showcase` tree (docs only, no `src/`,
+Inspected: `.` tree (docs only, no `src/`,
 not a git repository — `git status` fails; evidence in session scratch on request).
 Alternatives rejected: single-project layout (rejected: hides port boundaries, untestable
 without HTTP); generic repository/UoW abstraction (rejected: one entity, speculative).

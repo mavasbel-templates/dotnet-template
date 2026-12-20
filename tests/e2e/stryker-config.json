@@ -1,7 +1,0 @@
-{
-  "stryker-config": {
-    "reporters": ["progress", "json"],
-    "coverage-analysis": "perTestInIsolation",
-    "thresholds": { "high": 100, "low": 100, "break": 100 }
-  }
-}

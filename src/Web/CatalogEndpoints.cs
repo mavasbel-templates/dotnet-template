@@ -144,9 +144,6 @@ public static class CatalogEndpoints
         {
             return JsonDocument.Parse(raw);
         }
-        // Stryker disable once Block : equivalent. Emptying this catch block
-        // makes Stryker append `return default;` (null for JsonDocument?) to
-        // the method, which is exactly what the block returns.
         catch (JsonException)
         {
             return null;

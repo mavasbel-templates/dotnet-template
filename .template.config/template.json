@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "mavasbel",
+  "classifications": ["Web", "API", "ASP.NET Core", "Showcase"],
+  "identity": "Mavasbel.DotNetShowcase",
+  "name": "DotNet Showcase Template",
+  "shortName": "dotnet-showcase",
+  "sourceName": "DotNetShowcase",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  }
+}
