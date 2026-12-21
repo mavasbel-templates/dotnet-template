@@ -30,7 +30,7 @@ internal static class LiveTestDb
             .UseSqlite(ConnectionString(path))
             .Options;
         var db = new CatalogDbContext(options);
-        db.Database.EnsureCreated();
+        db.Database.Migrate();
         return db;
     }
 

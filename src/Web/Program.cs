@@ -45,9 +45,11 @@ builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
+// Apply pending EF Core migrations from src/Infrastructure/Migrations at
+// startup instead of creating the schema implicitly.
 using (var scope = app.Services.CreateScope())
 {
-    scope.ServiceProvider.GetRequiredService<CatalogDbContext>().Database.EnsureCreated();
+    scope.ServiceProvider.GetRequiredService<CatalogDbContext>().Database.Migrate();
 }
 
 CatalogEndpoints.MapCatalogApi(app);

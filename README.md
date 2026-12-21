@@ -15,39 +15,40 @@ read it as a worked example of the structure and gates below.
 - License: Apache-2.0 (see [LICENSE](LICENSE))
 - Design documents: [documentation index](#documentation-index)
 
-## What you get
+## Overview
 
 | Area | Included |
 |---|---|
 | Runtime | ASP.NET Core 11, Minimal API, Razor Pages |
 | Domain | `CatalogItem` record, validation rules, result types |
-| Persistence | EF Core 11 on SQLite, CHECK constraints, fresh connection per operation, 3-second command timeout |
+| Persistence | EF Core 11 on SQLite with EF Core migrations under `src/Infrastructure/Migrations`, CHECK constraints, fresh connection per operation, 3-second command timeout |
 | Validation | FluentValidation 12 in the Application layer |
 | Logging | Serilog console sink, sole logging provider |
 | Packaging | Central Package Management, exact pins, `packages.lock.json` per project, `--locked-mode` restore |
 | UI | Dark OLED theme, inline CSS and SVG icons only (no external assets), accessible error summary |
-| Tests | xUnit: unit, component, live (real SQLite), e2e (real host) |
-| Gates | format, warnings-as-errors build, 4 tiers, e2e coverage 100 % line+branch, mutation 100 % (unit+component), NuGet audit, scenario granularity, secrets scan |
+| Tests | xUnit: unit, component, live (real SQLite and migrations), e2e (real host and migration startup) |
+| Gates | format, warnings-as-errors build, architecture imports, 4 tiers, e2e coverage 100 % line+branch, mutation 100 % (unit+component), NuGet audit, scenario granularity, secrets scan, README asset/section check |
 | Ops | `Dockerfile` (SDK build, non-root runtime, `/data` volume), GitHub Actions `ci` workflow |
 
 ## Architecture
 
 Hexagonal ports and adapters. The Domain depends on nothing external. The
-Application layer owns use cases and the outbound port `ICatalogStore`.
-`src/Web/Program.cs` is the single composition root that wires adapters to
-ports at runtime.
+Application layer owns use cases and the outbound persistence port
+`ICatalogStore` over the `CatalogItem` abstraction record. `Infrastructure`
+implements that port with `EfCatalogStore`; its EF Core entity `CatalogItemRow`
+and `CatalogDbContext` stay in Infrastructure and never leak into Domain or
+Application. `src/Web/Program.cs` is the single composition root that wires
+adapters to ports at runtime and applies pending EF Core migrations at startup.
 
-![Architecture: DotNetShowcase](docs/design/2026-12-13-19-10-architecture-tree.drawio.svg)
+![Class: catalog persistence and API](docs/design/2026-12-20-23-50-class-catalog.drawio.svg)
 
-## Repository layout
-
-![Architecture: repository layout](docs/design/2026-12-20-18-06-repository-layout.drawio.svg)
+### Repository layout
 
 | Path | Purpose |
 |---|---|
 | `src/Domain/` | `CatalogItem` (Id, Name, PriceTicks, CreatedAt), `Create` validation, result types |
 | `src/Application/` | Use cases `CreateItem`, `GetItemById`, `ListItems`; `ICatalogStore` port; validator; dependency-error map |
-| `src/Infrastructure/` | `CatalogDbContext`, `CatalogItemRow`, `EfCatalogStore`, Serilog wiring |
+| `src/Infrastructure/` | `CatalogDbContext`, `CatalogItemRow`, `EfCatalogStore`, EF Core migrations in `Migrations/`, Serilog wiring |
 | `src/Web/` | Composition root `Program.cs`, `CatalogEndpoints.cs`, `FormIdempotency.cs`, `Pages/Items/*`, `Pages/Shared/_Layout.cshtml` |
 | `tests/unit/` | Domain and Application in process, no I/O; `FakeCatalogStore` |
 | `tests/component/` | Use cases with fakes at ports, one scenario per use case |
@@ -55,15 +56,18 @@ ports at runtime.
 | `tests/e2e/` | Real composition root via `WebApplicationFactory`, one run-owned SQLite file per test |
 | `docs/design/` | Design documents, scenarios, OpenAPI contract, draw.io diagrams and exports |
 | `docs/plans/` | Delivery plans and their SHA-256 sidecars |
-| `scripts/` | `check-granularity.sh`, `check_secrets.sh`, `check_coverage.py` |
+| `scripts/` | `check-granularity.sh`, `check_secrets.sh`, `check_architecture.sh`, `check_readme.py`, `check_coverage.py` |
 | `.config/`, `.template.config/`, `.github/` | Stryker tool manifest, `dotnet new` template metadata, CI |
 | `Directory.Build.props`, `Directory.Packages.props` | Shared TFM `net11.0`, lockfile enforcement, all package pins |
 
 ## Request flow
 
-A form post and an API post share the same use case. Shown for item creation.
+An API post and the Razor form share the same `CreateItem` use case. The
+sequence diagram shows the success path and the validation-failure and
+persistence-failure branches. A validation failure writes zero rows and
+returns 400; a store failure returns 503 without internal details.
 
-![Flowchart: request flow](docs/design/2026-12-20-18-06-request-flow.drawio.svg)
+![Sequence: Create item](docs/design/2026-12-20-23-50-sequence-create-item.drawio.svg)
 
 ## Quickstart
 
@@ -72,9 +76,23 @@ the SDK installed in `$HOME/.dotnet` if present.
 
 ```bash
 export PATH="$HOME/.dotnet:$PATH" DOTNET_NOLOGO=1
+dotnet tool restore
 dotnet restore DotNetShowcase.sln --locked-mode
 dotnet build DotNetShowcase.sln -warnaserror --no-restore
 dotnet run --project src/Web
+```
+
+Startup calls `Database.Migrate()` and applies every pending migration from
+`src/Infrastructure/Migrations`, so a fresh SQLite file receives the
+`CatalogItems` schema automatically. The sample schema migration is
+`InitialCreate`; its history is stored in `__EFMigrationsHistory`. To create a
+new migration after changing `CatalogDbContext`, run:
+
+```bash
+dotnet ef migrations add <MigrationName> \
+  --project src/Infrastructure/Infrastructure.csproj \
+  --startup-project src/Web/Web.csproj \
+  --output-dir Migrations
 ```
 
 Open the UI at <http://localhost:5000/catalog> and the form at
@@ -196,7 +214,7 @@ or scripts.
 
 | Setting | Environment variable | Default | Notes |
 |---|---|---|---|
-| `Catalog:DbPath` | `CATALOG_DB_PATH` | `catalog.db` beside the app | SQLite file path; parent directory must exist |
+| `Catalog:DbPath` | `CATALOG_DB_PATH` | `catalog.db` beside the app | SQLite file path; parent directory must exist; pending EF Core migrations are applied when the host starts |
 | — | `ASPNETCORE_URLS` | launch profile (`http://localhost:5000`) | Listen address; Docker sets `http://+:8080` |
 | `Logging:LogLevel:Default` | `Logging__LogLevel__Default` | `Information` | Serilog console output |
 | — | `CATALOG_DB_PATH=/data/catalog.db` | — | Set inside the Docker image; mount `/data` |
@@ -217,7 +235,7 @@ The build stage uses `mcr.microsoft.com/dotnet/sdk:11.0`; the runtime stage
 uses `mcr.microsoft.com/dotnet/aspnet:11.0`, runs as non-root user `app`,
 exposes 8080, and keeps `catalog.db` on the `/data` volume.
 
-## Testing and gates
+## Tests and gates
 
 One command per tier:
 
@@ -232,13 +250,14 @@ dotnet test tests/e2e
 |---|---|---|---|
 | unit | Domain, Application (no I/O) | 35 | invalid name/price, missing item, store failure, cancellation |
 | component | Use cases with fake ports | 10 | rejected input, dependency failure, ordering |
-| live | Real SQLite store and constraints | 11 | duplicate id, CHECK violations, corruption, lock contention |
-| e2e | Real composition root over HTTP and Razor routes | 75 | 400/404/415/503, malformed JSON, locked store, accessibility routes |
+| live | Real SQLite store, constraints and EF migrations | 15 | duplicate id, CHECK violations, corruption, lock contention, invalid migration file, rollback/re-apply |
+| e2e | Real composition root over HTTP, Razor routes and migration startup | 77 | 400/404/415/503, malformed JSON, locked store, invalid database at startup, accessibility routes |
 
 Whole gate (same commands as CI):
 
 ```bash
 export PATH="$HOME/.dotnet:$PATH" DOTNET_NOLOGO=1
+dotnet tool restore
 dotnet format --verify-no-changes
 dotnet build DotNetShowcase.sln -warnaserror
 dotnet test DotNetShowcase.sln -warnaserror
@@ -248,6 +267,8 @@ python3 scripts/check_coverage.py coverage/e2e
 dotnet list DotNetShowcase.sln package --vulnerable --include-transitive
 bash scripts/check-granularity.sh
 bash scripts/check_secrets.sh
+bash scripts/check_architecture.sh
+python3 scripts/check_readme.py
 ```
 
 - **Coverage:** e2e must be 100 % line and branch over Application,
@@ -266,33 +287,64 @@ bash scripts/check_secrets.sh
   no vulnerable packages.
 - **Format and build:** `dotnet format --verify-no-changes` and
   `-warnaserror` keep the tree clean.
+- **Architecture:** `check_architecture.sh` rejects EF Core, SQLite, ASP.NET,
+  Infrastructure and Web imports in Domain and Application, and rejects ORM
+  types in the port/core projects.
+- **README/diagram:** `check_readme.py` checks required sections, relative
+  links, embedded Draw.io SVG sources and the diagram box check.
 
-Stryker needs `dotnet tool restore` once per clone; the manifest is
-`.config/dotnet-tools.json`.
+Stryker and `dotnet-ef` need `dotnet tool restore` once per clone; the manifest
+is `.config/dotnet-tools.json`.
 
-## Recommended workflow
+## Extension recipe
 
-1. **Write the use case first.** One design document with the happy path and
-   its negative cases in `docs/design/`, before code.
-2. **Keep the dependency direction.** Domain depends on nothing; Application
-   defines ports; Infrastructure implements outbound ports; Web is the only
-   composition root. A new external dependency becomes a new port in
-   `src/Application` and one adapter in `src/Infrastructure`, never a
-   reference from Domain or Application to Infrastructure.
-3. **Add one slice at a time.** Port method → use case returning a result
-   union (`Found`/`Missing`/`StoreFailed`, `Created`/`Rejected`/`StoreFailed`)
-   → adapter → endpoint or page → tests in the tiers that cover it.
-4. **Write tests per tier as you go.** Unit for every branch, component per
-   use case with fakes, live for the real database, e2e last through the real
-   host. Every use case gets a negative case in each tier that covers it.
-5. **Run the whole gate before each push.** CI repeats it on push and pull
-   request; keep it green rather than bypassing it.
-6. **Treat the sample as a sample.** The catalog operations, OpenAPI rev
-   0.1.0 and design documents are a worked reference. Replace them with your
-   domain while keeping the layer structure and gate wiring.
-7. **Handle store failures as 503, not 500.** The existing pattern maps
-   dependency exceptions to `DependencyError` and returns a retryable answer
-   without internal detail.
+### Swap the EF Core provider or database file
+
+1. Keep the `ICatalogStore` port and domain types unchanged; they contain no
+   EF Core types.
+2. Change the provider options in `src/Web/Program.cs` (`UseSqlite` today)
+   and the connection string source (`Catalog:DbPath` / `CATALOG_DB_PATH`).
+3. Update `src/Infrastructure/CatalogDbContext.cs` only if provider-specific
+   configuration is required; keep `CatalogItemRow` inside Infrastructure.
+4. Regenerate migrations for the new provider into
+   `src/Infrastructure/Migrations` with `dotnet ef migrations add` and verify
+   `Database.Migrate()` applies from an empty database.
+5. Run `tests/live` and `tests/e2e`; they own the real database and host
+   startup checks.
+
+### Add a use case, port, adapter or API route
+
+1. Write the design and negative cases in `docs/design/` first.
+2. Add the abstraction type and outbound port method in `src/Application` or
+   `src/Domain`; never reference EF Core or ASP.NET from those projects.
+3. Implement the use case returning an explicit result union; map store
+   exceptions to `StoreFailed` so they become 503.
+4. Implement the port in `src/Infrastructure`, map `CatalogItemRow` to the
+   abstraction record, and add a migration if the schema changes.
+5. Register the adapter in `src/Web/Program.cs` and add the endpoint or page in
+   `src/Web`.
+6. Add unit/component/live/e2e tests, including a negative case per tier, then
+   run the whole gate.
+
+## Use recommendations
+
+Use this template for small, gated .NET HTTP/UI services that need a single
+SQLite file, explicit hexagonal boundaries, migrations and strong quality
+gates. Do not use it unchanged for multi-tenant identity, high-concurrency
+write workloads, distributed transactions or multi-service deployments; add
+those capabilities behind new ports and adapters instead.
+
+- **Do** keep Domain and Application free of EF Core, SQLite and ASP.NET
+  types; put every external dependency behind an outbound port.
+- **Do** change the schema through a new migration in `src/Infrastructure/Migrations`
+  and let startup apply pending migrations.
+- **Do** keep credentials out of tracked files and use environment variables
+  or a local `.env` loader.
+- **Do not** call `EnsureCreated` as the production migration path, bypass the
+  port from an endpoint, or lower coverage/mutation thresholds to make a change
+  pass.
+- **Do** run the whole gate locally before pushing; CI repeats it on every
+  push and pull request.
 
 ## Troubleshooting
 
@@ -306,6 +358,10 @@ Stryker needs `dotnet tool restore` once per clone; the manifest is
 | Stryker or coverlet writes `StrykerOutput/` or `coverage/` | Local gate residue | Gitignored; delete when done |
 | CI warning about Node.js 20 actions | `actions/checkout@v4` and `actions/setup-dotnet@v4` are forced onto Node.js 24 | Warning only; bump the action versions when newer majors are available |
 | `secrets check` fails | A token pattern or absolute path appears in a tracked text file | Remove the path or secret; use placeholders such as `{scratch}` or relative paths |
+| Startup fails with a SQLite database error | The configured `CATALOG_DB_PATH` is not a valid SQLite file or is unreadable | Point `CATALOG_DB_PATH` at a writable directory with a new `.db` path, or remove the corrupt run-owned file |
+| `dotnet ef` is not recognized | Tools have not been restored or `$HOME/.dotnet/tools` is not on `PATH` | Run `dotnet tool restore` and `export PATH="$HOME/.dotnet/tools:$PATH"` |
+| New migration is not applied | The migration was generated outside `src/Infrastructure/Migrations` or the host did not restart | Generate into `src/Infrastructure/Migrations` and restart the host so `Database.Migrate()` applies it |
+| `architecture check: failed` | EF Core, SQLite, ASP.NET, Infrastructure or Web leaked into Domain/Application | Move the type to an adapter in `src/Infrastructure` or `src/Web` and keep ports on abstraction types |
 
 ## Documentation index
 

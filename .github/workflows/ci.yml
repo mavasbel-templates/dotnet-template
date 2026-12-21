@@ -31,3 +31,5 @@ jobs:
       - run: dotnet list DotNetShowcase.sln package --vulnerable --include-transitive
       - run: bash scripts/check-granularity.sh
       - run: bash scripts/check_secrets.sh
+      - run: bash scripts/check_architecture.sh
+      - run: python3 scripts/check_readme.py

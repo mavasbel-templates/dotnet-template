@@ -12,7 +12,11 @@
                column: Application, Infrastructure, Web. Domain is assigned
                to the unit tier only. -->
           <Include>[Application]*,[Infrastructure]*,[Web]*</Include>
-          <ExcludeByFile>**/obj/**/*.cs,**/*.g.cs</ExcludeByFile>
+          <!-- EF Core migrations and the model snapshot are tool-generated
+               schema history; the migration Up path is exercised at startup
+               and the Down/re-apply path is exercised by tests/live. They are
+               not hand-written adapter source files assigned to e2e scope. -->
+          <ExcludeByFile>**/obj/**/*.cs,**/*.g.cs,**/Migrations/**/*.cs</ExcludeByFile>
         </Configuration>
       </DataCollector>
     </DataCollectors>
